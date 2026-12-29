@@ -1,8 +1,17 @@
 # opencode-reasoning-translate-zh
 
+**让模型思考说中文。**
+
+OpenCode V2 服务器端插件，把模型思考（reasoning / thinking）实时翻译成中文，在 Web UI、TUI 或任何连接该 OpenCode 服务的客户端中直接显示中文思考。
+
+[![Version](https://img.shields.io/badge/version-0.1.0-blue?style=flat-square)](https://github.com/miange1238/opencode-reasoning-translate-zh)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+[![OpenCode](https://img.shields.io/badge/OpenCode-2.6.x-5865f2?style=flat-square)](https://opencode.ai)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6?style=flat-square)](https://www.typescriptlang.org)
+
 [English](README_EN.md) | 中文
 
-OpenCode V2 服务器端插件：把模型思考（reasoning / thinking）实时翻译成中文，在 Web UI、TUI 或任何连接该 OpenCode 服务的客户端中直接显示中文思考。
+安装 · 配置 · 语言 · 实测 · 反馈
 
 ## 为什么做这个
 
@@ -10,15 +19,39 @@ OpenCode V2 服务器端插件：把模型思考（reasoning / thinking）实时
 
 本插件换个思路：**不在前端翻译，在服务器端翻译**。它在 OpenCode 服务端拦截模型返回的 SSE 流，把 `reasoning_content` 翻成中文再发给客户端，Web UI 里显示的思考自然就是中文的。
 
-## 原理
+## 一眼看懂
 
-插件注册 OpenCode 的 `ctx.session.hook("http.response")` 钩子，在每个主对话请求返回前包装回答流（SSE）：
+| 服务器端翻译 | 任何客户端都能看 | 中文直接透传 |
+| --- | --- | --- |
+| 在 OpenCode 服务端拦截 SSE 流翻译思考，不改前端、不装桌面版。 | Web UI、TUI、手机 APP，任何连到这个 OpenCode 服务的客户端，看到的思考都是中文。 | 思考已经是中文的直接透传，不调用翻译，不浪费时间。 |
 
-- 识别 OpenAI-compatible 流中的 `choices[].delta.reasoning_content` / `choices[].delta.reasoning` 文本
-- 已是中文的思考直接透传，不调用翻译
-- 其他语言按段落或约 300 字符分批，通过 Bing 网页翻译（`ttranslatev3`）翻成目标语言后写入流
-- 正文、工具调用、usage、结束标记等其余内容原样透传
-- 翻译失败或超时（10 秒）自动退回原文，不中断回答
+## 它能做什么
+
+### 实时翻译思考
+
+识别 OpenAI-compatible 流中的 `choices[].delta.reasoning_content` / `choices[].delta.reasoning`，按段落或约 300 字符分批翻译，边想边翻，思考在 Web UI 里按批出现。
+
+### 多语言目标
+
+不只翻成中文。目标语言可配：简体中文、繁体中文、日语、英语……任何 Bing 翻译支持的语言代码都能用。
+
+### 失败自动回退
+
+翻译失败或超时（10 秒）自动退回原文，不中断回答。Bing 接口万一失效，思考照常显示原文，插件不会把会话搞坏。
+
+### 其余内容原样透传
+
+正文、工具调用、usage、结束标记等其余内容原样透传，插件只动思考，不动别的。
+
+## 语言
+
+| 目标语言 | 代码 | 说明 |
+| --- | --- | --- |
+| 简体中文（默认） | `zh-Hans` | 默认配置 |
+| 繁体中文 | `zh-Hant` | |
+| 日语 | `ja` | |
+| 英语 | `en` | 把非英文思考翻成英文 |
+| 其他 | 任意 Bing 语言代码 | 如 `ko`、`fr`、`de` |
 
 ## 安装
 
@@ -42,7 +75,7 @@ git clone https://github.com/miange1238/opencode-reasoning-translate-zh.git ~/.c
 
 环境要求：OpenCode V2（插件 API `@opencode/plugin` 2.6.x），运行时自带 `fetch`。
 
-## 配置项
+## 配置
 
 字符串形式使用默认配置（目标语言简体中文）。需要自定义时使用对象形式：
 
@@ -88,6 +121,10 @@ node --test stream.test.ts
 - `stream.ts`：纯 SSE 流转换逻辑，无外部依赖
 - `index.ts`：插件入口与 Bing 翻译实现
 - `stream.test.ts`：流转换单元测试（中文透传、英文翻译、分批、失败回退等）
+
+## 反馈
+
+遇到问题或有改进想法，欢迎在 [Issues](https://github.com/miange1238/opencode-reasoning-translate-zh/issues) 里提。
 
 ## 许可证
 

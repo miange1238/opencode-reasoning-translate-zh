@@ -1,8 +1,17 @@
 # opencode-reasoning-translate-zh
 
-[中文](README.md) | English
+**Make the model's thinking speak Chinese.**
 
 An OpenCode V2 server-side plugin that live-translates the model's reasoning (thinking) into Chinese in the streamed response. Works in the web UI, TUI, and any client connected to the OpenCode server — no Desktop app required.
+
+[![Version](https://img.shields.io/badge/version-0.1.0-blue?style=flat-square)](https://github.com/miange1238/opencode-reasoning-translate-zh)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+[![OpenCode](https://img.shields.io/badge/OpenCode-2.6.x-5865f2?style=flat-square)](https://opencode.ai)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6?style=flat-square)](https://www.typescriptlang.org)
+
+[中文](README.md) | English
+
+Install · Options · Languages · Verified · Feedback
 
 ## Why this exists
 
@@ -10,15 +19,39 @@ Existing reasoning-translation plugins (RETC, opencode-reasoning-inline, Reasoni
 
 This plugin takes a different approach: **translate on the server, not in the client**. It intercepts the model's SSE stream on the OpenCode server, translates `reasoning_content` into Chinese, and sends it to the client — so the web UI shows Chinese thinking directly.
 
-## How it works
+## At a glance
 
-The plugin registers OpenCode's `ctx.session.hook("http.response")` hook and wraps the response stream (SSE) before each primary request returns:
+| Server-side translation | Visible in any client | Chinese passes through |
+| --- | --- | --- |
+| Intercepts the SSE stream on the OpenCode server and translates reasoning — no frontend changes, no Desktop app. | Web UI, TUI, mobile app — any client connected to this OpenCode server sees Chinese thinking. | Reasoning that is already Chinese passes through untouched, no translation call, no wasted time. |
 
-- Detects `choices[].delta.reasoning_content` / `choices[].delta.reasoning` text in OpenAI-compatible streams
-- Reasoning that is already Chinese passes through without calling translation
-- Other languages are translated in batches (by paragraph or ~300 characters) via Bing web translation (`ttranslatev3`) into the target language, then written into the stream
-- Everything else (body text, tool calls, usage, end markers) passes through unchanged
-- On translation failure or timeout (10s), falls back to the original text without interrupting the answer
+## What it can do
+
+### Live reasoning translation
+
+Detects `choices[].delta.reasoning_content` / `choices[].delta.reasoning` in OpenAI-compatible streams and translates in batches (by paragraph or ~300 characters), so thinking appears in the web UI batch by batch as it streams.
+
+### Multi-language targets
+
+Not just Chinese. The target language is configurable: Simplified Chinese, Traditional Chinese, Japanese, English… any language code Bing translation supports.
+
+### Automatic fallback on failure
+
+On translation failure or timeout (10s), falls back to the original text without interrupting the answer. If the Bing endpoint ever breaks, reasoning still displays in the original language — the plugin never breaks a session.
+
+### Everything else passes through untouched
+
+Body text, tool calls, usage, end markers — everything else passes through unchanged. The plugin only touches reasoning.
+
+## Languages
+
+| Target language | Code | Notes |
+| --- | --- | --- |
+| Simplified Chinese (default) | `zh-Hans` | Default config |
+| Traditional Chinese | `zh-Hant` | |
+| Japanese | `ja` | |
+| English | `en` | Translates non-English reasoning into English |
+| Others | Any Bing language code | e.g. `ko`, `fr`, `de` |
 
 ## Install
 
@@ -88,6 +121,10 @@ node --test stream.test.ts
 - `stream.ts`: pure SSE stream transformation, no external dependencies
 - `index.ts`: plugin entry and Bing translation implementation
 - `stream.test.ts`: stream transformation unit tests (Chinese passthrough, English translation, batching, failure fallback, etc.)
+
+## Feedback
+
+Found a problem or have an idea? Open an [Issue](https://github.com/miange1238/opencode-reasoning-translate-zh/issues).
 
 ## License
 
