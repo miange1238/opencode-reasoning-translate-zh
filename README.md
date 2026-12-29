@@ -1,8 +1,8 @@
 # opencode-reasoning-translate-zh
 
-OpenCode V2 服务器端插件：把模型思考（reasoning / thinking）实时翻译成中文，在 Web UI、TUI 或任何连接该 OpenCode 服务的客户端中直接显示中文思考。
+[English](README_EN.md) | 中文
 
-> **English:** An OpenCode V2 server-side plugin that live-translates the model's reasoning (thinking) into Chinese in the streamed response. Works in the web UI, TUI, and any client connected to the OpenCode server — no Desktop app required.
+OpenCode V2 服务器端插件：把模型思考（reasoning / thinking）实时翻译成中文，在 Web UI、TUI 或任何连接该 OpenCode 服务的客户端中直接显示中文思考。
 
 ## 为什么做这个
 
@@ -67,8 +67,8 @@ git clone https://github.com/miange1238/opencode-reasoning-translate-zh.git ~/.c
 
 ## 实测
 
-- **端到端确认**：直接请求 `amd/GLM-5.3-Flash` 原始 SSE 时，reasoning 是英文；经 OpenCode + 插件后，Web UI / 消息里的 reasoning 已变成中文，证明插件生效。
-- `DeepSeek-V4.1-Flash` / `DeepSeek-V4-Flash` 原始接口本身不返回 reasoning，所以没有思考可翻译。
+- **端到端确认**：直接请求模型原始 SSE 时，reasoning 是英文；经 OpenCode + 插件后，Web UI / 消息里的 reasoning 已变成中文，证明插件生效。
+- 部分模型原始接口本身不返回 reasoning，这类模型没有思考可翻译。
 - 单元测试 6/6 通过（`node --test stream.test.ts`）。
 
 ## 注意事项
